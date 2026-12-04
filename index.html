@@ -16,7 +16,7 @@
 html,body{margin:0;height:100%}
 body{background:var(--scr);color:var(--ink);font:16px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;display:flex;flex-direction:column;overflow-x:clip}
 .top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);background:var(--scr)}
-.top img{height:22px;width:auto;display:block}
+.top img{height:44px;width:auto;display:block}
 .top span{margin-left:auto;font-size:14px;color:var(--sub)}
 .view{flex:1;overflow-y:auto;padding:16px;max-width:560px;width:100%;margin:0 auto}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--scr);padding-bottom:env(safe-area-inset-bottom)}
@@ -26,8 +26,16 @@ body{background:var(--scr);color:var(--ink);font:16px/1.6 -apple-system,"Hiragin
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .mcard{border-radius:18px;padding:18px;color:#fff;background:linear-gradient(135deg,#2a211b,#120e0b);position:relative;overflow:hidden}
 .mcard::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(233,207,159,.08)}
-.mcard .lg img{height:30px;width:auto;display:block}
+.mcard .lg img{height:68px;width:auto;display:block}
 .rk{display:inline-block;margin-top:6px;font-size:12px;border:1px solid rgba(233,207,159,.6);color:#e9cf9f;border-radius:99px;padding:1px 10px}
+.mcard.silver{color:#24262a;background:linear-gradient(135deg,#f4f5f7 0%,#c9ccd2 45%,#e9ebee 70%,#a9adb5 100%)}
+.mcard.silver::after{background:rgba(255,255,255,.35)}
+.mcard.silver .rk{border-color:rgba(36,38,42,.45);color:#24262a}
+.mcard.silver .chips div{background:rgba(255,255,255,.45)}
+.mcard.gold{color:#2b1f10;background:linear-gradient(135deg,#f6e7c1 0%,#d9b46a 45%,#f1dca6 70%,#b8914a 100%)}
+.mcard.gold::after{background:rgba(255,255,255,.3)}
+.mcard.gold .rk{border-color:rgba(43,31,16,.45);color:#2b1f10}
+.mcard.gold .chips div{background:rgba(255,255,255,.35)}
 .nm{margin-top:16px;font-size:18px;font-weight:700}
 .no{font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}
 .chips{display:flex;gap:8px;margin-top:14px}
@@ -121,7 +129,7 @@ const DAYS=days14();
 
 const V={
 card:()=>`${st.hb&&!isStandalone()?`<div class="hb"><img src="icon/icon_black_180.png" alt=""><span>ホーム画面に置くと、すぐ開けます</span><button id="hbAdd">置き方</button></div>`:''}
-<div class="mcard"><div class="lg"><img src="icon/nue_logo_white.png" alt="NUE."></div><span class="rk">${esc(D.rank)}</span><div class="nm">${esc(D.name)} 様</div><div class="no">${esc(D.no)}</div>
+<div class="mcard ${/ゴールド/.test(D.rank)?'gold':/シルバー/.test(D.rank)?'silver':''}"><div class="lg"><img src="icon/${/ゴールド|シルバー/.test(D.rank)?'nue_logo.png':'nue_logo_white.png'}" alt="NUE."></div><span class="rk">${esc(D.rank)}</span><div class="nm">${esc(D.name)} 様</div><div class="no">${esc(D.no)}</div>
 <div class="chips"><div>連続来店<b>${D.streak}ヶ月</b></div><div>ポイント<b>${D.pt.toLocaleString()}pt</b></div></div></div>
 <div class="qr">${qrSvg(D.staffUrl+'?p=staff&m='+encodeURIComponent(D.no))}</div><p class="c note">受付でこの画面を見せてください</p>
 <div class="box"><div class="row"><span>次回のご予約</span><b>${D.next?esc(D.next.label):(D.pending.length?'確認中':'なし')}</b></div><div class="row"><span>来店回数</span><b>${D.visits}回</b></div><div class="row"><span>${D.streak>=12?'ゴールド会員':'ゴールドまで'}</span><b>${D.streak>=12?'キープ中':'あと'+(12-D.streak)+'ヶ月連続'}</b></div></div>`,
