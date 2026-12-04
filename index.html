@@ -46,6 +46,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .c{text-align:center}
 .note{font-size:13px;color:var(--sub)}
 .err{color:#b3261e;font-weight:700}
+.ag{position:fixed;inset:0;background:rgba(18,14,11,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.ag>div{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+.ag h3{margin:0 0 4px;font-size:19px}
+.ag ol{margin:14px 0;padding:0;list-style:none;counter-reset:a}
+.ag li{counter-increment:a;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.5}
+.ag li::before{content:counter(a);flex:none;width:28px;height:28px;border-radius:50%;background:#181310;color:#e9cf9f;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ag .ic{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-weight:700}
+.ag button{width:100%;min-height:48px;border:0;border-radius:12px;background:#181310;color:#fff;font:inherit;font-weight:700}
+.ag .arrow{text-align:center;font-size:28px;color:#e9cf9f;margin-top:6px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-top:14px}
 .row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
 .row:last-child{border-bottom:0}
@@ -66,6 +75,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 select,input{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--scr);color:inherit;min-height:44px}
 label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
 .btn{display:block;width:100%;border:0;border-radius:12px;background:var(--br);color:#fff;font:inherit;font-weight:700;padding:13px;margin-top:14px;min-height:48px;cursor:pointer}
+.btn.sub{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.4}
 .recs{display:grid;gap:8px}
 .sl{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:none;color:inherit;font:inherit;font-size:15px;min-height:44px;cursor:pointer;text-align:left}
@@ -147,15 +157,29 @@ ${D.pending.map(p=>`<div class="ok"><b>確認中のリクエスト</b><br>${esc(
 <label for="menu">メニュー</label><select id="menu">${MENUS.map(m=>`<option${m===st.menu?' selected':''}>${m}</option>`).join('')}</select>
 <div class="ttl">おすすめの日時（ポイント2倍）</div>${D.recs.length?`<div class="recs">${D.recs.map(r=>`<button class="sl" data-slot="${esc(r.id)}" aria-pressed="${st.slot===r.id}"><span>${esc(r.label)}　<b>${esc(r.time)}</b></span><em>+${D.recPt}pt</em></button>`).join('')}</div>`:'<p class="note">今はおすすめ枠がありません。毎月25日に翌月分を公開します。</p>'}
 <div class="ttl">ほかの日時を希望する（第3希望まで）</div>${st.w.map((w,i)=>`<div class="wish"><span>第${i+1}</span><select data-wd="${i}" aria-label="第${i+1}希望の日にち">${dop(w.d)}</select><select data-wt="${i}" aria-label="第${i+1}希望の時間帯">${top(w.t)}</select></div>`).join('')}
-<button class="btn" id="book" ${can&&!st.busy?'':'disabled'}>予約をリクエストする</button>${st.msg}
-<p class="note">お店のスタッフが確認して、LINEで確定のお知らせを送ります。</p>
-<div class="ttl">LINEのお知らせ</div><div class="box">${[['予約の前日 18時',''],['予約の当日 朝9時',''],['次回の来店時期','前回から4週間たったら'],['連続記録が途切れそうなとき','月末の10日前']].map((r,i)=>`<div class="tg"><span>${r[0]}<small>${r[1]}</small></span><button class="sw" data-rm="${i}" aria-pressed="${D.notify[i]}" aria-label="${r[0]}"></button></div>`).join('')}</div>`},
+<button class="btn" id="book">この内容をLINEでお店に送る</button>
+<p class="note">${esc(D.line)}店の公式LINEのトークが開きます。内容が入った状態になるので、そのまま送信してください。日時はトークでスタッフとやりとりして決めます。</p>
+<button class="btn sub" id="ask">お店にLINEで聞く</button>
+<div class="ttl">LINEのお知らせ</div><div class="box">${[['予約の前日 18時',''],['予約の当日 朝9時',''],['次回の来店時期','前回から4週間たったら'],['連続記録が途切れそうなとき','月末の10日前']].map((r,i)=>i<2?'':`<div class="tg"><span>${r[0]}<small>${r[1]}</small></span><button class="sw" data-rm="${i}" aria-pressed="${D.notify[i]}" aria-label="${r[0]}"></button></div>`).join('')}</div>`},
 gift:()=>`<div class="ttl">お友だち紹介</div><div class="box"><div class="row"><span>あなたの紹介コード</span><span class="code">${esc(D.code)}</span></div><div class="row"><span>紹介したお友だちが初めて来店</span><b>+${D.rule.referral.toLocaleString()}pt</b></div></div>
 <button class="btn" id="share">紹介コードをLINEで送る</button>
 <div class="ttl">お誕生月</div><div class="box"><div class="row"><span>お誕生月のご来店</span><b>+${D.rule.birthday}pt</b></div></div>
 <div class="ttl">おすすめ枠</div><div class="box"><div class="row"><span>おすすめ枠でご来店</span><b>来店pt 2倍</b></div></div>`,
 hist:()=>`<div class="ttl">ご来店の記録</div>${D.history.length?`<div class="box">${D.history.map(h=>`<div class="row"><span><b>${esc(h.d)}</b></span><span class="note">${esc(h.store)}店${h.staff?'・担当 '+esc(h.staff):''}</span></div>`).join('')}</div>`:'<p class="note">まだ記録がありません。受付で会員証を見せると記録されます。</p>'}<p class="note">会員証での記録が始まった日からの記録です。</p>`};
 
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+function showAddGuide(fromLine){
+  const steps=IOS?['画面の下にある <span class="ic">共有</span> ボタン（四角から上向きの矢印）を押す','出てきた一覧を少し上にずらして <b>「ホーム画面に追加」</b> を押す','右上の <b>「追加」</b> を押す']:['右上の <span class="ic">︙</span> を押す','<b>「ホーム画面に追加」</b> を押す','<b>「追加」</b>（または「インストール」）を押す'];
+  const el=document.createElement('div');el.className='ag';
+  el.innerHTML='<div><h3>ホーム画面にNUE.を置く</h3><p class="note">'+(fromLine?(IOS?'Safari':'ブラウザ')+'で開きました。あと3つ押すだけです。':'あと3つ押すだけです。')+'</p><ol>'+steps.map(t=>'<li><span>'+t+'</span></li>').join('')+'</ol><p class="note">ホーム画面のNUE.から開くと、最初の1回だけLINEのログインが出ます。</p>'+(fromLine?'':'<button>閉じる</button>')+(IOS?'<div class="arrow">↓</div>':'')+'</div>';
+  const b=el.querySelector('button');if(b)b.onclick=()=>el.remove();
+  document.body.appendChild(el);
+}
+function openOA(text){
+  if(!D.oa){alert('お店のLINEが見つかりませんでした');return}
+  const url='https://line.me/R/oaMessage/'+encodeURIComponent(D.oa)+'/?'+encodeURIComponent(text);
+  if(!DEMO&&liff.isInClient())liff.openWindow({url,external:false});else location.href=url;
+}
 function isStandalone(){return window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone}
 function render(){
   if(!D)return;
@@ -186,21 +210,22 @@ tabsEl.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)
 view.addEventListener('click',async e=>{
   const s=e.target.closest('[data-slot]');
   if(s){st.slot=st.slot===s.dataset.slot?null:s.dataset.slot;render();return}
-  if(e.target.id==='hbAdd'){view.querySelector('.hb').innerHTML='<span>iPhone：Safariで開いて「共有」→「ホーム画面に追加」<br>Android：Chromeのメニュー →「ホーム画面に追加」</span>';try{localStorage.setItem('nue_hb','0')}catch(x){}return}
+  if(e.target.id==='hbAdd'){
+    if(!DEMO&&liff.isInClient()){liff.openWindow({url:location.origin+location.pathname+'#add',external:true});return}
+    showAddGuide(false);return}
   const rm=e.target.dataset.rm;
   if(rm!==undefined){D.notify[+rm]=!D.notify[+rm];render();api('notify',{notify:D.notify});return}
   if(e.target.id==='share'){const t=`NUE.の紹介コード「${D.code}」です。会員登録のときに入れると特典があります。`;
     if(!DEMO&&liff.isApiAvailable('shareTargetPicker'))liff.shareTargetPicker([{type:'text',text:t}]).catch(()=>{});
     else{try{await navigator.clipboard.writeText(t);e.target.textContent='コピーしました'}catch(x){}}return}
-  if(e.target.id==='book'){
-    st.busy=true;render();
-    const wishes=st.w.filter(w=>w.d!=='').map(w=>{const d=DAYS[+w.d];return `${d.getMonth()+1}/${d.getDate()}(${wd[d.getDay()]}) ${w.t}`});
-    try{const j=await api('book',st.slot?{menu:st.menu,recId:st.slot}:{menu:st.menu,wishes});
-      if(j.ok){D=j.data;st.msg='<div class="ok"><b>リクエストを受け付けました</b><br>スタッフが確認して、LINEで確定のお知らせを送ります。</div>';st.slot=null;st.w=st.w.map(()=>({d:'',t:'いつでも'}))}
-      else st.msg=`<p class="err">${j.error==='taken'?'その枠は先に埋まりました。別の日時をお選びください':'送れませんでした。もう一度お試しください'}</p>`;
-    }catch(x){st.msg='<p class="err">通信できませんでした</p>'}
-    st.busy=false;render();
-  }
+  if(e.target.id==='book'||e.target.id==='ask'){
+    let t=`【会員アプリから】\n会員番号：${D.no}\nお名前：${D.name} 様\n`;
+    if(e.target.id==='book'){
+      const r=st.slot!==null?D.recs.find(x=>x.id===st.slot):null;
+      const wishes=st.w.filter(w=>w.d!=='').map((w,i)=>{const d=DAYS[+w.d];return `第${i+1}希望：${d.getMonth()+1}/${d.getDate()}(${wd[d.getDay()]}) ${w.t}`});
+      t+=`ご予約の希望です\nメニュー：${st.menu}\n`+(r?`おすすめ枠：${r.label} ${r.time}（ポイント2倍）`:wishes.length?wishes.join('\n'):'日時：トークで相談したいです');
+    }else t+='お問い合わせ：';
+    openOA(t);return}
 });
 view.addEventListener('change',e=>{const t=e.target;
   if(t.id==='menu')st.menu=t.value;
@@ -209,7 +234,7 @@ view.addEventListener('change',e=>{const t=e.target;
 
 /* ===== 見本データ ===== */
 function demoData(){const y=new Date().getFullYear(),m=new Date().getMonth();
-  return {no:'NUE-0428-1173',name:'山田 花子',store:'南堀江',rank:'シルバー会員',streak:6,pt:2350,exp:'2027年11月23日',minUse:500,visits:14,rest:1,year:y,
+  return {no:'NUE-0428-1173',name:'山田 花子',store:'南堀江',line:'南堀江',oa:'@992nudfl',rank:'シルバー会員',streak:6,pt:2350,exp:'2027年11月23日',minUse:500,visits:14,rest:1,year:y,
   cal:Array.from({length:12},(_,i)=>({m:i+1,st:i<m?(i===m-6?'rest':'on'):i===m?'now':''})),next:null,pending:[],
   recs:[{id:'S1',label:'12月8日(火)',time:'13:00'},{id:'S2',label:'12月9日(水)',time:'11:30'},{id:'S3',label:'12月15日(火)',time:'12:00'}],recPt:100,
   bonus:{at:12,pt:2000,left:6},ladder:[[3,300],[6,800],[12,2000]],rule:{visit:100,birthday:300,referral:1000},code:'ヤマ428',
@@ -223,6 +248,7 @@ function demoApi(a,b){
 }
 async function boot(){
   try{
+    if(location.hash==='#add'&&!isStandalone()){view.innerHTML='<div class="center"><p class="note">ホーム画面に置いたNUE.から開いてください</p></div>';showAddGuide(true);return}
     if(DEMO){document.getElementById('demo').hidden=false}
     else{await liff.init({liffId:LIFF_ID});if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return}}
     const j=await api('me');
