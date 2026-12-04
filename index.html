@@ -168,11 +168,12 @@ gift:()=>`<div class="ttl">お友だち紹介</div><div class="box"><div class="
 hist:()=>`<div class="ttl">ご来店の記録</div>${D.history.length?`<div class="box">${D.history.map(h=>`<div class="row"><span><b>${esc(h.d)}</b></span><span class="note">${esc(h.store)}店${h.staff?'・担当 '+esc(h.staff):''}</span></div>`).join('')}</div>`:'<p class="note">まだ記録がありません。受付で会員証を見せると記録されます。</p>'}<p class="note">会員証での記録が始まった日からの記録です。</p>`};
 
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+let A2HS=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();A2HS=e;const b=document.getElementById('a2hs');if(b)b.hidden=false});
 function showAddGuide(fromLine){
   const steps=IOS?['画面の下にある <span class="ic">共有</span> ボタン（四角から上向きの矢印）を押す','出てきた一覧を少し上にずらして <b>「ホーム画面に追加」</b> を押す','右上の <b>「追加」</b> を押す']:['右上の <span class="ic">︙</span> を押す','<b>「ホーム画面に追加」</b> を押す','<b>「追加」</b>（または「インストール」）を押す'];
   const el=document.createElement('div');el.className='ag';
-  el.innerHTML='<div><h3>ホーム画面にNUE.を置く</h3><p class="note">'+(fromLine?(IOS?'Safari':'ブラウザ')+'で開きました。あと3つ押すだけです。':'あと3つ押すだけです。')+'</p><ol>'+steps.map(t=>'<li><span>'+t+'</span></li>').join('')+'</ol><p class="note">ホーム画面のNUE.から開くと、最初の1回だけLINEのログインが出ます。</p>'+(fromLine?'':'<button>閉じる</button>')+(IOS?'<div class="arrow">↓</div>':'')+'</div>';
-  const b=el.querySelector('button');if(b)b.onclick=()=>el.remove();
+  el.innerHTML='<div><h3>ホーム画面にNUE.を置く</h3><p class="note">'+(fromLine?(IOS?'Safari':'ブラウザ')+'で開きました。あと3つ押すだけです。':'あと3つ押すだけです。')+'</p><ol>'+steps.map(t=>'<li><span>'+t+'</span></li>').join('')+'</ol><p class="note">ホーム画面のNUE.から開くと、最初の1回だけLINEのログインが出ます。</p>'+'<button id="a2hs" '+(A2HS?'':'hidden')+' style="margin-bottom:10px;background:#b8925a">ホーム画面に追加する</button>'+(fromLine?'':'<button>閉じる</button>')+(IOS?'<div class="arrow">↓</div>':'')+'</div>';
+  el.querySelectorAll('button').forEach(b=>{b.onclick=b.id==='a2hs'?async()=>{if(A2HS){A2HS.prompt();await A2HS.userChoice.catch(()=>{});A2HS=null;el.remove()}}:()=>el.remove()});
   document.body.appendChild(el);
 }
 function openOA(text){
@@ -211,7 +212,7 @@ view.addEventListener('click',async e=>{
   const s=e.target.closest('[data-slot]');
   if(s){st.slot=st.slot===s.dataset.slot?null:s.dataset.slot;render();return}
   if(e.target.id==='hbAdd'){
-    if(!DEMO&&liff.isInClient()){liff.openWindow({url:location.origin+location.pathname+'#add',external:true});return}
+    if(!DEMO&&liff.isInClient()){liff.openWindow({url:location.origin+location.pathname+'?add=1',external:true});return}
     showAddGuide(false);return}
   const rm=e.target.dataset.rm;
   if(rm!==undefined){D.notify[+rm]=!D.notify[+rm];render();api('notify',{notify:D.notify});return}
@@ -248,7 +249,7 @@ function demoApi(a,b){
 }
 async function boot(){
   try{
-    if(location.hash==='#add'&&!isStandalone()){view.innerHTML='<div class="center"><p class="note">ホーム画面に置いたNUE.から開いてください</p></div>';showAddGuide(true);return}
+    if((location.hash==='#add'||/[?&]add=1/.test(location.search))&&!isStandalone()){view.innerHTML='<div class="center"><p class="note">ホーム画面に置いたNUE.から開いてください</p></div>';showAddGuide(true);return}
     if(DEMO){document.getElementById('demo').hidden=false}
     else{await liff.init({liffId:LIFF_ID});if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return}}
     const j=await api('me');
