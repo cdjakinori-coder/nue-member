@@ -198,7 +198,7 @@ function renderRegister(stores,err){
 <label for="rs">よく行く店舗</label><select id="rs">${stores.map(s=>`<option>${esc(s)}</option>`).join('')}</select>
 <label for="rb">お誕生月</label><select id="rb"><option value="">選ばない</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('')}</select>
 <label for="rr">紹介コード（お持ちの方）</label><input id="rr" autocapitalize="characters">
-<button class="btn" type="submit">登録する</button>${err?`<p class="err">${esc(err)}</p>`:''}</form>`;
+<p class="note">登録すると、<a href="terms.html" target="_blank">利用規約</a>と<a href="privacy.html" target="_blank">プライバシーポリシー</a>に同意したものとします。</p><button class="btn" type="submit">登録する</button>${err?`<p class="err">${esc(err)}</p>`:''}</form>`;
   document.getElementById('reg').addEventListener('submit',async e=>{
     e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
     const g=id=>document.getElementById(id).value;
