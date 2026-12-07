@@ -107,7 +107,15 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
 <script>
 {
 /* ===== ここを本番の値に ===== */
-const LIFF_ID = '2013001435-Da2WppUK';   // LINE Developers の LIFF ID
+// LINEミニアプリ（開発用・審査用・本番用）はURLの ?ch= で見分ける。何もなければ今までのLIFF
+const LIFF_IDS = { dev: '2013024597-nqAFotTM', review: '2013024598-ZsLgxDUy', prod: '2013024599-joWzttF7' };
+const LIFF_ID = (function () {
+  const q = new URLSearchParams(location.search);
+  let ch = q.get('ch');
+  if (!ch) { const st = q.get('liff.state'); if (st) { const m = /[?&]ch=(\w+)/.exec(decodeURIComponent(st)); if (m) ch = m[1]; } }
+  try { if (ch) sessionStorage.setItem('nue_ch', ch); else ch = sessionStorage.getItem('nue_ch'); } catch (e) {}
+  return LIFF_IDS[ch] || '2013001435-Da2WppUK';
+})();
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwysrvblFE9KXzDHQSSIUpUwt4mPbRsiL2Cu4b-noVCfd1egCarGPHZwy3pi7spN4EZ/exec';   // GASのウェブアプリURL（…/exec）
 /* ========================== */
 const DEMO = !LIFF_ID || !GAS_URL || /[?&]demo/.test(location.search);
