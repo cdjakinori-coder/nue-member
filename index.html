@@ -154,8 +154,10 @@ card:()=>`${st.hb&&!isStandalone()?`<div class="hb"><img src="icon/icon_black_18
 pt:()=>{const b=D.bonus;return `<div class="pbig"><b>${D.pt.toLocaleString()}</b> pt<div class="note">${D.minUse}ptから使えます${D.exp?'・有効期限 '+esc(D.exp):''}</div></div>
 <div class="ttl">${D.year}年の来店（${D.streak}ヶ月連続中）</div><div class="mon">${D.cal.map(m=>`<div class="${m.st}">${m.m}月<br>${m.st==='on'?'✓':m.st==='rest'?'休':m.st==='now'?'今月':'　'}</div>`).join('')}</div>
 <p class="note">おやすみ券：残り${D.rest}枚（来られなかった月に自動で使い、連続記録をつなげます）</p>
-<div class="ttl">次のボーナス：${b.at}ヶ月連続で +${b.pt.toLocaleString()}pt</div><div class="bar"><i style="width:${Math.min(100,Math.round(D.streak/b.at*100))}%"></i></div><p class="note">あと${b.left}ヶ月</p>
-<div class="box">${D.ladder.map(l=>`<div class="row"><span>${l[0]}ヶ月連続${l[0]===12?'（ゴールドへ）':''}</span><b>+${l[1].toLocaleString()}pt</b></div>`).join('')}<div class="row"><span>来店1回ごと</span><b>+${D.rule.visit}pt</b></div><div class="row"><span>お誕生月の来店</span><b>+${D.rule.birthday}pt</b></div></div>
+<div class="ttl">ポイントのたまり方</div>
+<div class="box"><div class="row"><span>ご来店1回ごと（月${D.rule.cap}回まで）</span><b>+${D.rule.visit}pt</b></div><div class="row"><span>続けて通った月ごと（2ヶ月目から）</span><b>+${D.rule.monthly.toLocaleString()}pt</b></div><div class="row"><span>お誕生月のご来店</span><b>+${D.rule.birthday.toLocaleString()}pt</b></div><div class="row"><span>お友だち紹介</span><b>+${D.rule.referral.toLocaleString()}pt</b></div><div class="row"><span>口コミのご記入</span><b>+${D.rule.review}pt</b></div><div class="row"><span>物販・コースのお買い上げ</span><b>金額の${D.rule.buyPct}%</b></div></div>
+<div class="ttl">ランク</div><div class="box"><div class="row"><span>シルバー会員</span><b>6ヶ月連続</b></div><div class="row"><span>ゴールド会員</span><b>12ヶ月連続</b></div></div>
+<p class="note">1pt＝1円として、${D.minUse.toLocaleString()}ptからお会計にお使いいただけます。</p>
 ${D.ledger.length?`<div class="ttl">ポイントの記録</div><div class="box">${D.ledger.map(r=>`<div class="row"><span>${esc(r.d)}　${esc(r.k)}</span><b>${r.pt>0?'+':''}${r.pt.toLocaleString()}pt</b></div>`).join('')}</div>`:''}`},
 cal:()=>{const dop=v=>`<option value="">日にち</option>${DAYS.map((d,i)=>`<option value="${i}"${v===String(i)?' selected':''}>${d.getMonth()+1}/${d.getDate()}(${wd[d.getDay()]})</option>`).join('')}`;
 const top=v=>SLOTS.map(t=>`<option${v===t?' selected':''}>${t}</option>`).join('');
@@ -243,10 +245,10 @@ view.addEventListener('change',e=>{const t=e.target;
 
 /* ===== 見本データ ===== */
 function demoData(){const y=new Date().getFullYear(),m=new Date().getMonth();
-  return {no:'NUE-0428-1173',name:'山田 花子',store:'南堀江',line:'南堀江',oa:'@992nudfl',rank:'シルバー会員',streak:6,pt:2350,exp:'2027年11月23日',minUse:500,visits:14,rest:1,year:y,
+  return {no:'NUE-0428-1173',name:'山田 花子',store:'南堀江',line:'南堀江',oa:'@992nudfl',rank:'シルバー会員',streak:6,pt:2350,exp:'2027年11月23日',minUse:1000,visits:14,rest:1,year:y,
   cal:Array.from({length:12},(_,i)=>({m:i+1,st:i<m?(i===m-6?'rest':'on'):i===m?'now':''})),next:null,pending:[],
   recs:[{id:'S1',label:'12月8日(火)',time:'13:00'},{id:'S2',label:'12月9日(水)',time:'11:30'},{id:'S3',label:'12月15日(火)',time:'12:00'}],recPt:100,
-  bonus:{at:12,pt:2000,left:6},ladder:[[3,300],[6,800],[12,2000]],rule:{visit:100,birthday:300,referral:1000},code:'ヤマ428',
+  bonus:{at:7,pt:300,left:1},ladder:[],rule:{visit:100,cap:3,monthly:300,birthday:1000,referral:5000,signup:500,review:200,buyPct:5},code:'ヤマ428',
   history:[{d:'2026/11/23',store:'南堀江',staff:'ひなこ'},{d:'2026/11/02',store:'南堀江',staff:'ひなこ'},{d:'2026/10/12',store:'南堀江',staff:'くれは'}],
   ledger:[{d:'11/23',k:'来店',pt:100},{d:'11/02',k:'連続6ヶ月',pt:800},{d:'11/02',k:'来店',pt:100}],notify:[true,true,true,true],staffUrl:'https://script.google.com/macros/s/xxxx/exec'}}
 let DD=demoData();
