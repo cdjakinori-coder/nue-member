@@ -36,6 +36,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .mcard.gold::after{background:rgba(255,255,255,.3)}
 .mcard.gold .rk{border-color:rgba(43,31,16,.45);color:#2b1f10}
 .mcard.gold .chips div{background:rgba(255,255,255,.35)}
+.mcard.bronze{background:linear-gradient(135deg,#8a5a3b 0%,#5e3a24 50%,#a8724c 75%,#4a2c1a 100%)}
+.mcard.platinum{color:#1f2a33;background:linear-gradient(135deg,#fbfdff 0%,#dfe6ee 40%,#f4f7fb 65%,#c3ccd8 100%)}
+.mcard.platinum::after{background:rgba(255,255,255,.45)}
+.mcard.platinum .rk{border-color:rgba(31,42,51,.45);color:#1f2a33}
+.mcard.platinum .chips div{background:rgba(255,255,255,.5)}
+.mcard.black{background:linear-gradient(135deg,#1a1a1a 0%,#000 55%,#2b2b2b 100%);box-shadow:inset 0 0 0 1px rgba(233,207,159,.55)}
+.rktbl .row span{display:flex;gap:6px;align-items:center}
+.warn{background:#fff4f1;border:1px solid #f0c9bd;color:#8a2f17;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
 .nm{margin-top:16px;font-size:18px;font-weight:700}
 .no{font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}
 .chips{display:flex;gap:8px;margin-top:14px}
@@ -148,20 +156,24 @@ function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.cre
 function days14(){const out=[],b=new Date();for(let i=1;i<=30;i++){const d=new Date(b);d.setDate(b.getDate()+i);out.push(d)}return out}
 const DAYS=days14();
 
+const rkCls=r=>/ブラック/.test(r)?'black':/プラチナ/.test(r)?'platinum':/ゴールド/.test(r)?'gold':/シルバー/.test(r)?'silver':'bronze';
 const V={
 card:()=>`${st.hb&&!isStandalone()?`<div class="hb"><img src="icon/icon_black_180.png" alt=""><span>ホーム画面に置くと、すぐ開けます</span><button id="hbAdd">置き方</button></div>`:''}
-<div class="mcard ${/ゴールド/.test(D.rank)?'gold':/シルバー/.test(D.rank)?'silver':''}"><div class="lg"><img src="icon/${/ゴールド|シルバー/.test(D.rank)?'nue_logo.png':'nue_logo_white.png'}" alt="NUE."></div><span class="rk">${esc(D.rank)}</span><div class="nm">${esc(D.name)} 様</div><div class="no">${esc(D.no)}</div>
+<div class="mcard ${rkCls(D.rank)}"><div class="lg"><img src="icon/${/gold|silver|platinum/.test(rkCls(D.rank))?'nue_logo.png':'nue_logo_white.png'}" alt="NUE."></div><span class="rk">${esc(D.rank)}</span><div class="nm">${esc(D.name)} 様</div><div class="no">${esc(D.no)}</div>
 <div class="chips"><div>連続来店<b>${D.streak}ヶ月</b></div><div>ポイント<b>${D.pt.toLocaleString()}pt</b></div></div></div>
 <div class="qr">${qrSvg(D.staffUrl+'?p=staff&m='+encodeURIComponent(D.no))}</div><p class="c note">受付でこの画面を見せてください</p>
-<div class="box"><div class="row"><span>次回のご予約</span><b>${D.next?esc(D.next.label):(D.pending.length?'確認中':'なし')}</b></div><div class="row"><span>来店回数</span><b>${D.visits}回</b></div><div class="row"><span>${D.streak>=12?'ゴールド会員':'ゴールドまで'}</span><b>${D.streak>=12?'キープ中':'あと'+(12-D.streak)+'ヶ月連続'}</b></div></div>`,
-pt:()=>{const b=D.bonus;return `<div class="pbig"><b>${D.pt.toLocaleString()}</b> pt<div class="note">${D.minUse}ptから使えます${D.exp?'・有効期限 '+esc(D.exp):''}</div></div>
+<div class="box"><div class="row"><span>次回のご予約</span><b>${D.next?esc(D.next.label):(D.pending.length?'確認中':'なし')}</b></div><div class="row"><span>来店回数</span><b>${D.visits}回</b></div><div class="row"><span>${D.nextRank?esc(D.nextRank.name)+'会員まで':esc(D.rank)}</span><b>${D.nextRank?'あと'+D.nextRank.left+'ヶ月連続（+'+D.nextRank.pt.toLocaleString()+'pt）':'キープ中'}</b></div></div>
+${D.cancel?`<div class="warn">ご解約予定のため、${esc(D.cancel)}でポイントとランクが消えます。それまでにお使いください。</div>`:''}`,
+pt:()=>{return `<div class="pbig"><b>${D.pt.toLocaleString()}</b> pt<div class="note">${D.minUse.toLocaleString()}ptから使えます${D.exp?'・有効期限 '+esc(D.exp):''}</div>${D.soon?`<div class="note" style="margin-top:4px">ほかに ${D.soon.pt.toLocaleString()}pt（${esc(D.soon.from)}から使えます）</div>`:''}</div>
+${D.cancel?`<div class="warn">ご解約予定のため、${esc(D.cancel)}でポイントとランクが消えます。</div>`:''}${D.paused?`<p class="note">休止中です。ポイントとランクはそのまま残ります。</p>`:''}
 <div class="ttl">${D.year}年の来店（${D.streak}ヶ月連続中）</div><div class="mon">${D.cal.map(m=>`<div class="${m.st}">${m.m}月<br>${m.st==='on'?'✓':m.st==='rest'?'休':m.st==='now'?'今月':'　'}</div>`).join('')}</div>
 <p class="note">おやすみ券：残り${D.rest}枚（来られなかった月に自動で使い、連続記録をつなげます）</p>
 <div class="ttl">ポイントのたまり方</div>
-<div class="box"><div class="row"><span>ご来店1回ごと（月${D.rule.cap}回まで）</span><b>+${D.rule.visit}pt</b></div><div class="row"><span>続けて通った月ごと（2ヶ月目から）</span><b>+${D.rule.monthly.toLocaleString()}pt</b></div><div class="row"><span>お誕生月のご来店</span><b>+${D.rule.birthday.toLocaleString()}pt</b></div><div class="row"><span>お友だち紹介</span><b>+${D.rule.referral.toLocaleString()}pt</b></div><div class="row"><span>口コミのご記入</span><b>+${D.rule.review}pt</b></div><div class="row"><span>物販・コースのお買い上げ</span><b>金額の${D.rule.buyPct}%</b></div></div>
-<div class="ttl">ランク</div><div class="box"><div class="row"><span>シルバー会員</span><b>6ヶ月連続</b></div><div class="row"><span>ゴールド会員</span><b>12ヶ月連続</b></div></div>
+<div class="box"><div class="row"><span>会員証をつくったとき</span><b>+${D.rule.signup}pt</b></div><div class="row"><span>その月の最初のご来店</span><b>+${D.rule.visit}pt</b></div><div class="row"><span>続けて通った月（2ヶ月目から・ランクで増えます）</span><b>+${(D.ranks.find(r=>r.name+'会員'===D.rank)||D.ranks[0]).monthly}pt</b></div><div class="row"><span>お誕生月のご来店</span><b>+${D.rule.birthday.toLocaleString()}pt</b></div><div class="row"><span>お友だち紹介</span><b>+${D.rule.referral.toLocaleString()}pt</b></div><div class="row"><span>口コミのご記入</span><b>+${D.rule.review}pt</b></div><div class="row"><span>追加の施術・物販（会員20%引き＋）</span><b>${D.rate?'金額の'+D.rate+'%':'シルバーから'}</b></div></div>
+<div class="ttl">ランク（続けて通った月数）</div><div class="box rktbl">${D.ranks.map(r=>`<div class="row"><span>${r.name+'会員'===D.rank?'<b>▶</b>':''}${esc(r.name)}　${r.up?r.at+'ヶ月〜':'はじめ'}</span><b>${r.up?'+'+r.up.toLocaleString()+'pt・':''}毎月${r.monthly}pt・還元${r.rate}%</b></div>`).join('')}</div>
+<p class="note">ランクが上がった時のポイントは、翌月1日からお使いいただけます。お休み（休止）中はランクとポイントがそのまま残ります。</p>
 <p class="note">1pt＝1円として、${D.minUse.toLocaleString()}ptからお会計にお使いいただけます。</p>
-${D.ledger.length?`<div class="ttl">ポイントの記録</div><div class="box">${D.ledger.map(r=>`<div class="row"><span>${esc(r.d)}　${esc(r.k)}</span><b>${r.pt>0?'+':''}${r.pt.toLocaleString()}pt</b></div>`).join('')}</div>`:''}`},
+${D.ledger.length?`<div class="ttl">ポイントの記録</div><div class="box">${D.ledger.map(r=>`<div class="row"><span>${esc(r.d)}　${esc(r.k)}${r.from?'<br><small class="note">'+esc(r.from)+'使えます</small>':''}</span><b>${r.pt>0?'+':''}${r.pt.toLocaleString()}pt</b></div>`).join('')}</div>`:''}`},
 cal:()=>{const dop=v=>`<option value="">日にち</option>${DAYS.map((d,i)=>`<option value="${i}"${v===String(i)?' selected':''}>${d.getMonth()+1}/${d.getDate()}(${wd[d.getDay()]})</option>`).join('')}`;
 const top=v=>SLOTS.map(t=>`<option${v===t?' selected':''}>${t}</option>`).join('');
 const can=st.slot!==null||st.w[0].d!=='';
@@ -272,12 +284,14 @@ view.addEventListener('change',e=>{const t=e.target;
 
 /* ===== 見本データ ===== */
 function demoData(){const y=new Date().getFullYear(),m=new Date().getMonth();
-  return {no:'NUE-0428-1173',name:'山田 花子',store:'南堀江',line:'南堀江',oa:'@992nudfl',rank:'シルバー会員',streak:6,pt:2350,exp:'2027年11月23日',minUse:1000,visits:14,rest:1,year:y,
+  return {no:'NUE-0428-1173',name:'山田 花子',store:'南堀江',line:'南堀江',oa:'@992nudfl',rank:'ゴールド会員',streak:6,pt:2350,exp:'2027年11月23日',minUse:1000,visits:14,rest:1,year:y,
   cal:Array.from({length:12},(_,i)=>({m:i+1,st:i<m?(i===m-6?'rest':'on'):i===m?'now':''})),next:null,pending:[],
   recs:[{id:'S1',label:'12月8日(火)',time:'13:00'},{id:'S2',label:'12月9日(水)',time:'11:30'},{id:'S3',label:'12月15日(火)',time:'12:00'}],recPt:100,
-  bonus:{at:7,pt:300,left:1},ladder:[],rule:{visit:100,cap:3,monthly:300,birthday:1000,referral:5000,signup:500,review:200,buyPct:5},code:'ヤマ428',
+  nextRank:{name:'プラチナ',at:12,left:6,pt:10000},rate:5,soon:{pt:5000,from:'1月1日'},cancel:'',paused:false,
+  ranks:[{name:'ブロンズ',at:1,up:0,monthly:100,rate:0},{name:'シルバー',at:3,up:2000,monthly:200,rate:3},{name:'ゴールド',at:6,up:5000,monthly:300,rate:5},{name:'プラチナ',at:12,up:10000,monthly:500,rate:7},{name:'ブラック',at:24,up:20000,monthly:500,rate:10}],
+  rule:{visit:100,cap:3,birthday:500,referral:5000,signup:300,review:100},code:'ヤマ428',
   history:[{d:'2026/11/23',store:'南堀江',staff:'ひなこ'},{d:'2026/11/02',store:'南堀江',staff:'ひなこ'},{d:'2026/10/12',store:'南堀江',staff:'くれは'}],
-  ledger:[{d:'11/23',k:'来店',pt:100},{d:'11/02',k:'連続6ヶ月',pt:800},{d:'11/02',k:'来店',pt:100}],notify:[true,true,true,true],ba:{months:1,first:'2026/11/20',now:'2026/12/22',pairs:2},staffUrl:'https://script.google.com/macros/s/xxxx/exec'}}
+  ledger:[{d:'12/02',k:'ランクアップ（ゴールド）',pt:5000,from:'1月1日から'},{d:'12/02',k:'連続6ヶ月',pt:300,from:''},{d:'12/02',k:'来店',pt:100,from:''}],notify:[true,true,true,true],ba:{months:1,first:'2026/11/20',now:'2026/12/22',pairs:2},staffUrl:'https://script.google.com/macros/s/xxxx/exec'}}
 let DD=demoData();
 function demoApi(a,b){
   if(a==='me')return {ok:true,registered:true,data:DD};
